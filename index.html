@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Crown Gedgets - ঘরের বাজার</title>
+<style>
+  :root {
+    --primary-color: #ff8c00;
+    --bg-color: #f0f4f9;
+    --card-bg: #fff;
+    --shadow: 0 12px 30px rgba(0,0,0,0.07);
+    --radius: 10px;
+    font-family: "Noto Sans Bengali", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg-color); color: #1d2733;
+  }
+  header {
+    background: #0d1b2a; color: #fff; padding: 14px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px; justify-content: space-between;
+  }
+  .brand {
+    font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; gap: 6px;
+  }
+  .brand .tag {
+    background: #ffd700; color: #000; padding: 2px 8px; border-radius: 6px; font-size: 0.7rem;
+  }
+  .search {
+    flex: 1; min-width: 200px; position: relative;
+  }
+  .search input {
+    width: 100%; padding: 10px 14px; border: none; border-radius: 8px; font-size: 0.9rem;
+  }
+  .nav {
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  }
+  .btn {
+    background: var(--primary-color); padding: 8px 14px; border: none;
+    border-radius: 8px; color: #fff; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+  }
+  .container {
+    max-width: 1110px; margin: 20px auto; padding: 0 16px;
+    display: grid; grid-template-columns: 1fr 320px; gap: 24px;
+  }
+  .categories {
+    margin-bottom: 12px;
+  }
+  .categories button {
+    background: #ddd; border: none; border-radius: 8px; padding: 6px 12px; margin-right: 8px;
+    cursor: pointer; font-weight: 600; color: #333;
+  }
+  .categories button.active {
+    background: var(--primary-color); color: #fff;
+  }
+  .products {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px;
+  }
+  .card {
+    background: var(--card-bg); border-radius: var(--radius);
+    padding: 14px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 8px; position: relative;
+  }
+  .card img {
+    width: 100%; border-radius: 6px; object-fit: cover; height: 140px;
+  }
+  .price {
+    font-weight: 700; margin-top: auto; font-size: 1rem;
+  }
+  aside .cart-panel {
+    background: var(--card-bg); border-radius: 12px; box-shadow: var(--shadow);
+    padding: 16px; position: sticky; top: 20px; font-size: 0.9rem;
+  }
+  .cart-item {
+    display: flex; justify-content: space-between; margin-bottom: 10px; gap: 6px;
+  }
+  .small {
+    font-size: 0.75rem; color: #555;
+  }
+  @media (max-width: 960px) {
+    .container {
+      grid-template-columns: 1fr;
+    }
+    aside .cart-panel {
+      position: static; margin-top: 18px;
+    }
+  }
+  /* অর্ডার মডাল */
+  #orderModal {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    align-items: center; justify-content: center;
+    z-index: 9999;
+  }
+  #orderModal .modal-content {
+    background: var(--card-bg);
+    border-radius: 10px; padding: 20px;
+    max-width: 420px; width: 100%;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.15);
+  }
+  #orderModal input, #orderModal textarea {
+    width: 100%; padding: 10px; border: 1px solid #ccc;
+    border-radius: 6px; margin-bottom: 6px; font-size: 1rem;
+  }
+  #orderModal button.cancel-btn {
+    background: #888; color: #fff; border: none;
+    padding: 10px; border-radius: 6px; cursor: pointer;
+    flex: 1;
+  }
+  #orderModal button.confirm-btn {
+    background: var(--primary-color); color: #fff; border: none;
+    padding: 10px; border-radius: 6px; cursor: pointer;
+    flex: 1;
+    font-weight: 600;
+  }
+  #orderModal .btn-group {
+    display: flex; gap: 10px;
+  }
+  #orderMsg {
+    margin-top: 10px; font-size: 0.9rem; color: green;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    Crown Gedgets
+    <div class="tag">গ্যাজেট বাজার</div>
+  </div>
+  <div class="search">
+    <input id="searchInput" placeholder="খুঁজো: ফোন, হেডফোন, চার্জার..." autocomplete="off" />
+  </div>
+  <div class="nav">
+    <button class="btn" id="checkoutBtn">চেকআউট</button>
+  </div>
+</header>
+
+<div class="container">
+  <section>
+    <div class="categories" id="categories">
+      <!-- ক্যাটাগরি বাটনগুলো এখানে লোড হবে -->
+    </div>
+    <div class="products" id="productsGrid">
+      <!-- প্রোডাক্ট কার্ডগুলো এখানে লোড হবে -->
+    </div>
+  </section>
+
+  <aside>
+    <div class="cart-panel">
+      <div><strong>কার্ট</strong></div>
+      <div id="cartItems"></div>
+      <div style="margin-top:12px;">
+        <div class="small">টোটাল: <span id="cartTotal">0</span> টাকা</div>
+        <div style="margin-top:6px;display:flex;gap:8px;">
+          <button class="btn" id="clearCart" style="flex:1;">সব ক্লিয়ার</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- অর্ডার মডাল -->
+<div id="orderModal">
+  <div class="modal-content">
+    <h3 style="margin-top:0;">অর্ডার সম্পন্ন করো</h3>
+    <input id="custName" placeholder="তোমার নাম" />
+    <input id="custPhone" placeholder="ফোন নম্বর" />
+    <textarea id="custAddress" placeholder="ডেলিভারি ঠিকানা" rows="3"></textarea>
+    <div class="btn-group">
+      <button class="confirm-btn" id="confirmOrder">অর্ডার কনফার্ম</button>
+      <button class="cancel-btn" id="cancelOrder">বাতিল</button>
+    </div>
+    <div id="orderMsg"></div>
+  </div>
+</div>
+
+<script>
+  // প্রোডাক্ট ডাটা (তুমি চাইলে এখানে নিজে ডাইনামিক লোড করবে)
+  const allProducts = [
+    { id: "g1", name: "স্মার্টফোন Pro", price: 29999, category: "মোবাইল", image: "https://via.placeholder.com/300x200?text=Smartphone" },
+    { id: "g2", name: "ব্লুটুথ হেডফোন", price: 4500, category: "হেডফোন", image: "https://via.placeholder.com/300x200?text=Headphone" },
+    { id: "g3", name: "পাওয়ার ব্যাংক ১০০০০mAh", price: 2200, category: "অ্যাক্সেসরি", image: "https://via.placeholder.com/300x200?text=Power+Bank" },
+    { id: "g4", name: "ওয়্যারলেস চার্জার", price: 1800, category: "অ্যাক্সেসরি", image: "https://via.placeholder.com/300x200?text=Wireless+Charger" },
+    { id: "g5", name: "স্মার্টওয়াচ X", price: 8200, category: "ওয়্যারলেস", image: "https://via.placeholder.com/300x200?text=Smartwatch" },
+    { id: "g6", name: "গেমিং মাউস", price: 3500, category: "অ্যাক্সেসরি", image: "https://via.placeholder.com/300x200?text=Gaming+Mouse" },
+  ];
+
+  // ইউনিক ক্যাটাগরি বের করা
+  const categoriesSet = new Set(allProducts.map(p => p.category));
+  const categories = ["সবকিছু", ...categoriesSet];
+
+  // DOM এলিমেন্টস
+  const categoriesDiv = document.getElementById("categories");
+  const productsGrid = document.getElementById("productsGrid");
+  const searchInput = document.getElementById("searchInput");
+
+  // কার্ট লোকালস্টোরেজে রাখব
+  function getCart() {
+    return JSON.parse(localStorage.getItem("crown_cart") || "{}");
+  }
+  function saveCart(cart) {
+    localStorage.setItem("crown_cart", JSON.stringify(cart));
+  }
+  function addToCart(id) {
+    const cart = getCart();
+    cart[id] = (cart[id] || 0) + 1;
+    saveCart(cart);
+    renderCart();
+  }
+  function removeFromCart(id) {
+    const cart = getCart();
+    delete cart[id];
+    saveCart(cart);
+    renderCart();
+  }
+  function clearCart() {
+    localStorage.removeItem("crown_cart");
+    renderCart();
+  }
+
+  // ক্যাটাগরি বাটন রেন্ডার
+  function renderCategories(active = "সবকিছু") {
+    categoriesDiv.innerHTML = "";
+    categories.forEach(cat => {
+      const btn = document.createElement("button");
+      btn.innerText = cat;
+      btn.className = cat === active ? "active" : "";
+      btn.addEventListener("click", () => {
+        renderCategories(cat);
+        renderProducts(cat, searchInput.value);
+      });
+      categoriesDiv.appendChild(btn);
+    });
+  }
+
+  // প্রোডাক্ট রেন্ডার
+  function renderProducts(category = "সবকিছু", search = "") {
+    productsGrid.innerHTML = "";
+    const searchLC = search.trim().toLowerCase();
+    allProducts
+      .filter(p => (category === "সবকিছু" || p.category === category))
+      .filter(p => p.name.toLowerCase().includes(searchLC))
+      .forEach(p => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `
+          <img src="${p.image}" alt="${p.name}" />
+          <div><strong>${p.name}</strong></div>
+          <div class="price">${p.price.toLocaleString()} টাকা</div>
+          <button class="btn" data-id="${p.id}">কার্টে যোগ করো</button>
+        `;
+        productsGrid.appendChild(div);
+        div.querySelector("button").addEventListener("click", () => addToCart(p.id));
+      });
+  }
+
+  // কার্ট রেন্ডার
+  function renderCart() {
+    const cartDiv = document.getElementById("cartItems");
+    cartDiv.innerHTML = "";
+    const cart = getCart();
+    let total = 0;
+    Object.entries(cart).forEach(([id, qty]) => {
+      const prod = allProducts.find(p => p.id === id);
+      if (!prod) return;
+      const subtotal = prod.price * qty;
+      total += subtotal;
+      const line = document.createElement("div");
+      line.className = "cart-item";
+      line.innerHTML = `
+        <div style="flex:1;">
+          ${prod.name} x ${qty} <div class="small">${subtotal.toLocaleString()} টাকা</div>
+        </div>
+        <div>
+          <button data-remove="${id}" style="border:none;background:none;cursor:pointer;font-size:1rem;">✕</button>
+        </div>
+      `;
+      cartDiv.appendChild(line);
+      line.querySelector("[data-remove]").addEventListener("click", () => removeFromCart(id));
+    });
+    document.getElementById("cartTotal").innerText = total.toLocaleString();
+  }
+
+  // ইভেন্ট লিসেনার
+  searchInput.addEventListener("input", () => {
+    const activeCatBtn = document.querySelector(".categories button.active");
+    const activeCat = activeCatBtn ? activeCatBtn.innerText : "সবকিছু";
+    renderProducts(activeCat, searchInput.value);
+  });
+
+  document.getElementById("clearCart").addEventListener("click", clearCart);
+
+  // অর্ডার মডাল লজিক
+  const orderModal = document.getElementById("orderModal");
+  const confirmOrderBtn = document.getElementById("confirmOrder");
+  const cancelOrderBtn = document.getElementById("cancelOrder");
+  const orderMsg = document.getElementById("orderMsg");
+
+  function openOrderModal() {
+    orderMsg.innerText = "";
+    orderModal.style.display = "flex";
+  }
+  function closeOrderModal() {
+    orderModal.style.display = "none";
+  }
+
+  document.getElementById("checkoutBtn").addEventListener("click", () => {
+    const cart = getCart();
+    if (Object.keys(cart).length === 0) {
+      alert("কার্ট খালি আছে।");
+      return;
+    }
+    openOrderModal();
+  });
+
+  cancelOrderBtn.addEventListener("click", closeOrderModal);
+
+  confirmOrderBtn.addEventListener("click", () => {
+    const name = document.getElementById("custName").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    const address = document.getElementById("custAddress").value.trim();
+
+    if (!name || !phone || !address) {
+      orderMsg.style.color = "red";
+      orderMsg.innerText = "সব ফিল্ড পূরণ করো।";
+      return;
+    }
+
+    const cart = getCart();
+    let total = 0;
+    const items = Object.entries(cart).map(([id, qty]) => {
+      const prod = allProducts.find(p => p.id === id);
+      if (!prod) return null;
+      const subtotal = prod.price * qty;
+      total += subtotal;
+      return { id, name: prod.name, qty, unit_price: prod.price, subtotal };
+    }).filter(Boolean);
+
+    const order = {
+      id: "ord_" + Date.now(),
+      customer: { name, phone, address },
+      items,
+      total,
+      created_at: new Date().toISOString(),
+      status: "নতুন"
+    };
+
+    // লোকালস্টোরেজে অর্ডার সেভ (পরে তুমি সার্ভারে পাঠাতে পারো)
+    const prevOrders = JSON.parse(localStorage.getItem("crown_orders") || "[]");
+    prevOrders.push(order);
+    localStorage.setItem("crown_orders", JSON.stringify(prevOrders));
+
+    clearCart();
+
+    orderMsg.style.color = "green";
+    orderMsg.innerText = "তোমার অর্ডার পাওয়া গেছে! অর্ডার নং: " + order.id;
+  });
+
+  // প্রাথমিক রেন্ডার
+  renderCategories();
+  renderProducts();
+  renderCart();
+</script>
+
+</body>
+</html>
